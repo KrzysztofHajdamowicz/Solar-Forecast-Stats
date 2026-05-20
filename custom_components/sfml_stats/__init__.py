@@ -31,6 +31,7 @@ from pathlib import Path
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.event import async_track_time_change
 
 from .const import (
@@ -116,6 +117,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not init_success:
         _LOGGER.error("DataValidator could not be initialized")
         return False
+
+    device_registry = dr.async_get(hass)
+    device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, entry.entry_id)},
+        manufacturer="Zara-Toorox",
+        name=NAME,
+        model=f"v{VERSION}",
+        sw_version=VERSION,
+        entry_type=dr.DeviceEntryType.SERVICE,
+        configuration_url="homeassistant://api/sfml_stats/dashboard",
+    )
 
     db_manager = None
     try:
